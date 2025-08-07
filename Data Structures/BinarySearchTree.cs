@@ -1,107 +1,130 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Data_Structures
 {
-    public class TreeNode
-    {
-        public int data { get; set; }
-        public TreeNode left { get; set; }
-        public TreeNode right { get; set; }
-        public TreeNode(int data)
-        {
-            this.data = data;
-            this.left = null;
-            this.right = null;
-        }
-    }
     public class BinarySearchTree
     {
-        public TreeNode root = null;
+        public Node root;
 
         public void Insert(int data)
         {
-            TreeNode newNode = new TreeNode(data);
+            Node newNode = new Node(data);
             if (root == null)
             {
                 root = newNode;
                 return;
             }
-            TreeNode current = root;
+
+            Node cur = root;
             while (true)
             {
-                if(data == current.data)
+                if (data <= cur.data)
                 {
-                    throw new Exception($"The tree cannot have dupplicates of number {data}");
-                }
-
-                if(data < current.data)
-                {
-                    if(current.left == null)
+                    if (cur.left == null)
                     {
-                        current.left = newNode;
+                        cur.left = newNode;
                         return;
                     }
-                    current = current.left;
+                    cur = cur.left;
                 }
                 else
                 {
-                    if(current.right == null)
+                    if (cur.right == null)
                     {
-                        current.right = newNode;
+                        cur.right = newNode;
                         return;
                     }
-                    current = current.right;
+                    cur = cur.right;
                 }
             }
         }
 
         public bool Search(int data)
         {
-            TreeNode current = root;
-            while (current != null)
+            Node cur = root;
+            while (cur != null)
             {
-                if (data == current.data)
-                {
-                    return true;
-                }
-                else if (data < current.data)
-                {
-                    current = current.left;
-                }
-                else
-                {
-                    current = current.right;
-                }
+                if(data == cur.data) return true;
+                if (data < cur.data) cur = cur.left;
+                else cur = cur.right;
             }
             return false;
         }
 
-        public void InOrderTraversal(TreeNode node)
+        public bool Remove(int data)
         {
-            if (node == null) return;
-            InOrderTraversal(node.left);
-            Console.Write(node.data + " ");
-            InOrderTraversal(node.right);
+            Node parent = null;
+            Node cur = root;
+
+            while (cur != null && cur.data != data)
+            {
+                parent = cur;
+                cur = (data < cur.data) ? cur.left : cur.right;
+            }
+
+            if (cur == null) return false;
+
+            // Case 1: No children
+
+            if (cur.left == null && cur.right == null)
+            {
+                if (parent == null) root = null;
+                else if (parent.left == cur) parent.left = null;
+                else parent.right = null;
+            }
+            // Case 2: One child (right only)
+            else if (cur.left == null)
+            {
+                if (parent == null) root = cur.right;
+                else if (parent.left == cur) parent.left = cur.right;
+                else parent.right = cur.right;
+            }
+            // Case 3: One child (left only)
+            else if (cur.right == null)
+            {
+                if (parent == null) root = cur.left;
+                else if (parent.left == cur) parent.left = cur.left;
+                else parent.right = cur.left;
+            }
+            // Case 4: Two children
+            else
+            {
+                Node successorParent = cur;
+                Node successor = cur.right;
+
+                while (successor.left != null)
+                {
+                    successorParent = successor;
+                    successor = successor.left;
+                }
+
+                cur.data = successor.data; // replace current with successor value
+
+                // Now remove the successor
+                if (successorParent.left == successor)
+                    successorParent.left = successor.right;
+                else
+                    successorParent.right = successor.right;
+            }
+
+            return true;
         }
 
-        public void PreOrderTraversal(TreeNode node)
+        private int FindMin(Node node)
         {
-            if (node == null) return;
-            Console.Write(node.data + " ");
-            PreOrderTraversal(node.left);
-            PreOrderTraversal(node.right);
+            while (node.left != null)
+            {
+                node = node.left;
+            }
+            return node.data;
         }
 
-        public void PostOrderTraversal(TreeNode node)
+        public void InOrderDisplay(Node node)
         {
             if (node == null) return;
-            PostOrderTraversal(node.left);
-            PostOrderTraversal(node.right);
+            InOrderDisplay(node.left);
             Console.Write(node.data + " ");
+            InOrderDisplay(node.right);
         }
     }
 }
